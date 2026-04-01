@@ -22,6 +22,13 @@ export function BullseyePlot({ satelliteId }: { satelliteId: string }) {
       .append('g')
       .attr('transform', `translate(${width / 2},${height / 2})`);
 
+    // Background circle
+    svg.append('circle')
+      .attr('r', radius)
+      .attr('fill', '#001800')
+      .attr('stroke', '#004400')
+      .attr('stroke-width', 1);
+
     // Rings
     const rings = [10, 100, 1000, 5000]; // km
     const rScale = d3.scaleLog()
@@ -33,7 +40,7 @@ export function BullseyePlot({ satelliteId }: { satelliteId: string }) {
       svg.append('circle')
         .attr('r', rScale(r))
         .attr('fill', 'none')
-        .attr('stroke', '#2a2a3e')
+        .attr('stroke', '#004400')
         .attr('stroke-width', 1)
         .attr('stroke-dasharray', '4,4');
       
@@ -41,20 +48,22 @@ export function BullseyePlot({ satelliteId }: { satelliteId: string }) {
         .attr('x', 0)
         .attr('y', -rScale(r) - 2)
         .attr('text-anchor', 'middle')
-        .attr('fill', '#555566')
-        .attr('font-size', '10px')
-        .attr('font-family', 'JetBrains Mono')
+        .attr('fill', '#00aa00')
+        .attr('font-size', '9px')
+        .attr('font-family', '"Courier New", monospace')
         .text(`${r}km`);
     });
 
     // Crosshairs
-    svg.append('line').attr('x1', -radius).attr('x2', radius).attr('y1', 0).attr('y2', 0).attr('stroke', '#2a2a3e');
-    svg.append('line').attr('x1', 0).attr('x2', 0).attr('y1', -radius).attr('y2', radius).attr('stroke', '#2a2a3e');
+    svg.append('line').attr('x1', -radius).attr('x2', radius).attr('y1', 0).attr('y2', 0).attr('stroke', '#004400').attr('stroke-width', 1);
+    svg.append('line').attr('x1', 0).attr('x2', 0).attr('y1', -radius).attr('y2', radius).attr('stroke', '#004400').attr('stroke-width', 1);
 
     // Center sat
     svg.append('circle')
       .attr('r', 4)
-      .attr('fill', '#00d4ff');
+      .attr('fill', '#00ff88')
+      .attr('stroke', '#ffffff')
+      .attr('stroke-width', 1);
 
     const dotsGroup = svg.append('g');
 

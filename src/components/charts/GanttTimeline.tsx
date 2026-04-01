@@ -39,32 +39,42 @@ export function GanttTimeline() {
       .range([margin.top, height - margin.bottom])
       .padding(0.2);
 
+    // Background
+    svg.append('rect')
+      .attr('x', margin.left)
+      .attr('y', margin.top)
+      .attr('width', width - margin.left - margin.right)
+      .attr('height', height - margin.top - margin.bottom)
+      .attr('fill', '#ffffff');
+
     // Axes
     const xAxis = d3.axisBottom(xScale).ticks(8).tickFormat(d3.timeFormat('%H:%M'));
     svg.append('g')
       .attr('transform', `translate(0,${height - margin.bottom})`)
       .call(xAxis)
-      .attr('color', '#555566')
+      .attr('color', '#808080')
       .selectAll('text')
-      .attr('fill', '#888899');
+      .attr('fill', '#000000')
+      .style('font-family', '"Tahoma", Arial, sans-serif')
+      .style('font-size', '10px');
 
     const yAxis = d3.axisLeft(yScale).tickSizeOuter(0);
     svg.append('g')
       .attr('transform', `translate(${margin.left},0)`)
       .call(yAxis)
-      .attr('color', '#2a2a3e')
+      .attr('color', '#808080')
       .selectAll('text')
-      .attr('fill', '#e0e0e0')
-      .style('font-family', 'JetBrains Mono')
+      .attr('fill', '#000000')
+      .style('font-family', '"Courier New", monospace')
       .style('font-size', '10px');
 
-    // Current time line
+    // Current time line (red dashed)
     svg.append('line')
       .attr('x1', xScale(currentTime))
       .attr('x2', xScale(currentTime))
       .attr('y1', margin.top)
       .attr('y2', height - margin.bottom)
-      .attr('stroke', '#ff3344')
+      .attr('stroke', '#cc0000')
       .attr('stroke-width', 2)
       .attr('stroke-dasharray', '4,4');
 
@@ -73,8 +83,8 @@ export function GanttTimeline() {
       .attr('class', 'grid')
       .attr('transform', `translate(0,${height - margin.bottom})`)
       .call(d3.axisBottom(xScale).tickSize(-(height - margin.top - margin.bottom)).tickFormat(() => ''))
-      .attr('color', '#2a2a3e')
-      .attr('stroke-opacity', 0.5);
+      .attr('color', '#d0d0d0')
+      .attr('stroke-opacity', 0.7);
 
   }, [timestamp, satellites]);
 

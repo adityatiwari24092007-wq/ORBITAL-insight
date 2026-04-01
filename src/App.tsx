@@ -9,7 +9,7 @@ export default function App() {
   return (
     <div className="w-screen h-screen overflow-hidden">
       <Dashboard />
-      <Toaster theme="dark" position="bottom-right" />
+      <Toaster theme="light" position="bottom-right" />
     </div>
   );
 }

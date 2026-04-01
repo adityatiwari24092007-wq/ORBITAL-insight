@@ -1,6 +1,5 @@
 import React from 'react';
 import { ConjunctionDataMessage } from '../../physics';
-import { AlertTriangle } from 'lucide-react';
 
 interface Props {
   cdm: ConjunctionDataMessage;
@@ -8,33 +7,79 @@ interface Props {
 }
 
 export function CDMCard({ cdm, onClick }: Props) {
-  let color = 'text-[#00ff88] border-[#00ff88]/20 bg-[#00ff88]/5';
-  if (cdm.riskLevel === 'WARNING') color = 'text-[#ffaa00] border-[#ffaa00]/20 bg-[#ffaa00]/5';
-  if (cdm.riskLevel === 'CRITICAL' || cdm.riskLevel === 'COLLISION') color = 'text-[#ff3344] border-[#ff3344]/30 bg-[#ff3344]/10';
+  let bg = '#f0fff0';
+  let borderColor = '#00aa00';
+  let textColor = '#006600';
+  let ledColor = '#00bb00';
+
+  if (cdm.riskLevel === 'WARNING') {
+    bg = '#fffbe0';
+    borderColor = '#cc8800';
+    textColor = '#884400';
+    ledColor = '#ffaa00';
+  }
+  if (cdm.riskLevel === 'CRITICAL' || cdm.riskLevel === 'COLLISION') {
+    bg = '#fff0f0';
+    borderColor = '#cc0000';
+    textColor = '#880000';
+    ledColor = '#ff0000';
+  }
 
   const tcaDate = new Date(cdm.tca);
   const timeStr = tcaDate.toISOString().substring(11, 19) + 'Z';
 
   return (
-    <div 
+    <div
       onClick={onClick}
-      className={`p-3 rounded border cursor-pointer transition-colors ${color}`}
+      style={{
+        cursor: 'pointer',
+        padding: '4px 6px',
+        background: bg,
+        borderBottom: `1px solid ${borderColor}`,
+        fontFamily: '"Tahoma", "MS Sans Serif", Arial, sans-serif',
+        fontSize: '11px',
+        color: textColor,
+      }}
     >
-      <div className="flex justify-between items-start mb-2">
-        <div className="flex items-center gap-2 font-bold text-sm">
-          <AlertTriangle size={14} />
-          {cdm.satelliteId}
+      <div className="flex items-center justify-between" style={{ marginBottom: '3px' }}>
+        <div className="flex items-center gap-1.5" style={{ fontWeight: 'bold' }}>
+          <span
+            style={{
+              width: '8px',
+              height: '8px',
+              borderRadius: '50%',
+              background: ledColor,
+              border: '1px solid #404040',
+              display: 'inline-block',
+              flexShrink: 0,
+            }}
+          />
+          ⚠ {cdm.satelliteId}
         </div>
-        <span className="text-xs font-mono opacity-80">{timeStr}</span>
+        <span style={{ fontSize: '10px', fontFamily: '"Courier New", monospace', opacity: 0.8 }}>
+          {timeStr}
+        </span>
       </div>
-      
-      <div className="grid grid-cols-2 gap-2 text-xs font-mono opacity-90">
+
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: '1fr 1fr',
+          gap: '2px 8px',
+          fontSize: '10px',
+          fontFamily: '"Courier New", monospace',
+        }}
+      >
         <div>
-          <span className="opacity-60 block text-[10px]">TARGET DEBRIS</span>
+          <span style={{ display: 'block', fontSize: '9px', opacity: 0.6, textTransform: 'uppercase' as const }}>
+            Target
+          </span>
           {cdm.debrisId}
         </div>
         <div>
-          <span className="opacity-60 block text-[10px]">MISS DISTANCE</span>
+          <span style={{ display: 'block', fontSize: '9px', opacity: 0.6, textTransform: 'uppercase' as const }}>
+            Miss Dist
+          </span>
           {cdm.missDistance_km.toFixed(3)} km
         </div>
       </div>

@@ -1,7 +1,7 @@
 import React from 'react';
 import { useSimStore } from '../../store/useSimStore';
 import { useSelectionStore } from '../../store/useSelectionStore';
-import { Play, Pause, FastForward, Activity, AlertTriangle, CheckCircle } from 'lucide-react';
+import { Play, Pause, FastForward } from 'lucide-react';
 
 export function TopBar() {
   const timestamp = useSimStore((state) => state.timestamp);
@@ -13,14 +13,14 @@ export function TopBar() {
   const setViewMode = useSelectionStore((state) => state.setViewMode);
 
   const time = new Date(timestamp);
-  const timeString = time.toISOString().replace('T', ' ').substring(0, 23) + 'Z';
+  const timeString = time.toISOString().replace('T', ' ').substring(0, 19) + 'Z';
 
   const handleControl = async (action: 'play' | 'pause' | 'fast_forward') => {
     try {
       await fetch('/api/simulate/control', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action })
+        body: JSON.stringify({ action }),
       });
     } catch (e) {
       console.error('Failed to control simulation', e);
@@ -28,84 +28,134 @@ export function TopBar() {
   };
 
   return (
-    <div className="h-14 border-b border-[#2a2a3e] bg-[#12121a] flex items-center justify-between px-4 shrink-0">
-      <div className="flex items-center gap-4">
-        <div className="font-['Orbitron'] text-xl font-bold tracking-wider text-[#00d4ff]">
-          ORBITAL<span className="text-white">INSIGHT</span>
-        </div>
-        
-        <div className="h-6 w-px bg-[#2a2a3e] mx-2" />
-        
-        <div className="font-mono text-lg font-medium tracking-tight text-[#e0e0e0]">
+    <>
+      {/* Win2K menu bar */}
+      <div
+        className="win-menubar shrink-0"
+        style={{ height: '20px', background: '#d4d0c8', borderBottom: '1px solid #808080' }}
+      >
+        <span className="win-menu-item">File</span>
+        <span className="win-menu-item">View</span>
+        <span className="win-menu-item">Simulation</span>
+        <span className="win-menu-item">Satellite</span>
+        <span className="win-menu-item">Help</span>
+      </div>
+
+      {/* Win2K toolbar */}
+      <div
+        className="shrink-0 flex items-center gap-1 px-2"
+        style={{
+          height: '32px',
+          background: '#d4d0c8',
+          borderBottom: '1px solid #808080',
+          boxShadow: 'inset 0 -1px 0 #ffffff',
+        }}
+      >
+        {/* Logo text */}
+        <span
+          style={{
+            fontFamily: '"Tahoma", Arial, sans-serif',
+            fontSize: '12px',
+            fontWeight: 'bold',
+            color: '#000080',
+            marginRight: '4px',
+          }}
+        >
+          ORBITAL<span style={{ color: '#000000' }}>INSIGHT</span>
+        </span>
+
+        <div className="win-separator" />
+
+        {/* Simulation controls */}
+        <button
+          className={`win-btn${!isSimulating ? ' win-btn-active' : ''}`}
+          onClick={() => handleControl('pause')}
+          title="Pause"
+        >
+          <Pause size={12} />
+        </button>
+        <button
+          className={`win-btn${isSimulating && timeScale === 10 ? ' win-btn-active' : ''}`}
+          onClick={() => handleControl('play')}
+          title="Play (1x)"
+        >
+          <Play size={12} />
+        </button>
+        <button
+          className={`win-btn${isSimulating && timeScale === 100 ? ' win-btn-active' : ''}`}
+          onClick={() => handleControl('fast_forward')}
+          title="Fast Forward (10x)"
+        >
+          <FastForward size={12} />
+        </button>
+
+        <div className="win-separator" />
+
+        {/* View toggle */}
+        <button
+          className={`win-btn${viewMode === '3D' ? ' win-btn-active' : ''}`}
+          onClick={() => setViewMode('3D')}
+        >
+          3D Globe
+        </button>
+        <button
+          className={`win-btn${viewMode === '2D' ? ' win-btn-active' : ''}`}
+          onClick={() => setViewMode('2D')}
+        >
+          2D Map
+        </button>
+
+        <div className="win-separator" />
+
+        {/* Timestamp */}
+        <div
+          className="win-inset flex items-center px-2"
+          style={{ height: '22px', fontSize: '11px', fontFamily: '"Courier New", monospace', background: '#ffffff', minWidth: '180px' }}
+        >
           {timeString}
         </div>
-      </div>
 
-      <div className="flex items-center gap-6">
-        {/* Status Indicators */}
-        <div className="flex items-center gap-3 text-sm">
+        {/* Status chips */}
+        <div className="flex items-center gap-2 ml-2">
           {activeCDMs.length > 0 ? (
-            <div className="flex items-center gap-1.5 text-[#ffaa00]">
-              <AlertTriangle size={16} />
-              <span>{activeCDMs.length} Active CDMs</span>
+            <div
+              className="win-inset flex items-center gap-1.5 px-2"
+              style={{ height: '22px', fontSize: '11px', color: '#cc6600', background: '#fffbe0', border: '1px solid #808080' }}
+            >
+              <span
+                className="win-led"
+                style={{ background: '#ffaa00', animation: 'pulse 1s infinite' }}
+              />
+              ⚠ {activeCDMs.length} CDM Warning{activeCDMs.length !== 1 ? 's' : ''}
             </div>
           ) : (
-            <div className="flex items-center gap-1.5 text-[#00ff88]">
-              <CheckCircle size={16} />
-              <span>System Nominal</span>
+            <div
+              className="win-inset flex items-center gap-1.5 px-2"
+              style={{ height: '22px', fontSize: '11px', color: '#007700', background: '#f0fff0', border: '1px solid #808080' }}
+            >
+              <span className="win-led" style={{ background: '#00bb00' }} />
+              System Nominal
             </div>
           )}
-          
-          <div className="h-4 w-px bg-[#2a2a3e]" />
-          
-          <div className={`flex items-center gap-1.5 ${isConnected ? 'text-[#00d4ff]' : 'text-[#ff3344]'}`}>
-            <Activity size={16} />
-            <span>{isConnected ? 'Connected' : 'Disconnected'}</span>
+
+          <div
+            className="win-inset flex items-center gap-1.5 px-2"
+            style={{
+              height: '22px',
+              fontSize: '11px',
+              color: isConnected ? '#000080' : '#cc0000',
+              background: isConnected ? '#f0f0ff' : '#fff0f0',
+              border: '1px solid #808080',
+            }}
+          >
+            <span
+              className="win-led"
+              style={{ background: isConnected ? '#0000cc' : '#cc0000' }}
+            />
+            {isConnected ? 'Connected' : 'Disconnected'}
           </div>
         </div>
-
-        <div className="h-6 w-px bg-[#2a2a3e]" />
-
-        {/* Controls */}
-        <div className="flex items-center gap-2">
-          <button 
-            onClick={() => handleControl('pause')}
-            className={`p-1.5 rounded transition-colors ${!isSimulating ? 'bg-[#2a2a3e] text-white' : 'text-[#888899] hover:bg-[#2a2a3e] hover:text-white'}`}
-          >
-            <Pause size={18} />
-          </button>
-          <button 
-            onClick={() => handleControl('play')}
-            className={`p-1.5 rounded transition-colors ${isSimulating && timeScale === 10 ? 'bg-[#2a2a3e] text-[#00d4ff]' : 'text-[#888899] hover:bg-[#2a2a3e] hover:text-[#00d4ff]'}`}
-          >
-            <Play size={18} />
-          </button>
-          <button 
-            onClick={() => handleControl('fast_forward')}
-            className={`p-1.5 rounded transition-colors ${isSimulating && timeScale === 100 ? 'bg-[#2a2a3e] text-[#00d4ff]' : 'text-[#888899] hover:bg-[#2a2a3e] hover:text-[#00d4ff]'}`}
-          >
-            <FastForward size={18} />
-          </button>
-        </div>
-
-        <div className="h-6 w-px bg-[#2a2a3e]" />
-
-        {/* View Toggle */}
-        <div className="flex bg-[#0a0a0f] rounded border border-[#2a2a3e] p-0.5">
-          <button 
-            className={`px-3 py-1 text-xs font-medium rounded-sm transition-colors ${viewMode === '3D' ? 'bg-[#2a2a3e] text-white' : 'text-[#888899] hover:text-white'}`}
-            onClick={() => setViewMode('3D')}
-          >
-            3D GLOBE
-          </button>
-          <button 
-            className={`px-3 py-1 text-xs font-medium rounded-sm transition-colors ${viewMode === '2D' ? 'bg-[#2a2a3e] text-white' : 'text-[#888899] hover:text-white'}`}
-            onClick={() => setViewMode('2D')}
-          >
-            2D MAP
-          </button>
-        </div>
       </div>
-    </div>
+    </>
   );
 }

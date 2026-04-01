@@ -1,20 +1,63 @@
 import React from 'react';
 
-export function FuelGauge({ percent }: { percent: number }) {
-  let color = 'bg-[#00ff88]';
-  if (percent < 20) color = 'bg-[#ffaa00]';
-  if (percent < 5) color = 'bg-[#ff3344]';
+interface Props {
+  percent: number;
+  isSelected?: boolean;
+}
+
+export function FuelGauge({ percent, isSelected = false }: Props) {
+  let barColor = '#000080';
+  if (percent < 20) barColor = '#cc6600';
+  if (percent < 5) barColor = '#cc0000';
+
+  const clamped = Math.max(0, Math.min(100, percent));
 
   return (
-    <div className="flex items-center gap-2 w-full">
-      <div className="flex-1 h-1.5 bg-[#2a2a3e] rounded-full overflow-hidden">
-        <div 
-          className={`h-full ${color} transition-all duration-500`} 
-          style={{ width: `${Math.max(0, Math.min(100, percent))}%` }}
+    <div className="flex items-center gap-1.5 w-full">
+      <span
+        style={{
+          fontSize: '9px',
+          color: isSelected ? '#aaaaff' : '#808080',
+          fontFamily: '"Tahoma", Arial, sans-serif',
+          flexShrink: 0,
+          width: '22px',
+        }}
+      >
+        Fuel
+      </span>
+      <div
+        style={{
+          flex: 1,
+          height: '10px',
+          background: '#ffffff',
+          border: '1px solid #808080',
+          boxShadow: 'inset 1px 1px 0 #404040',
+          overflow: 'hidden',
+          position: 'relative' as const,
+        }}
+      >
+        <div
+          style={{
+            width: `${clamped}%`,
+            height: '100%',
+            background: barColor,
+            transition: 'width 0.4s',
+          }}
         />
       </div>
-      <span className={`text-[10px] font-mono ${percent < 5 ? 'text-[#ff3344] animate-pulse' : 'text-[#888899]'}`}>
-        {percent.toFixed(1)}%
+      <span
+        style={{
+          fontSize: '9px',
+          fontFamily: '"Courier New", monospace',
+          color: percent < 5
+            ? '#cc0000'
+            : (isSelected ? '#ffffff' : '#404040'),
+          flexShrink: 0,
+          width: '30px',
+          textAlign: 'right' as const,
+        }}
+      >
+        {percent.toFixed(0)}%
       </span>
     </div>
   );
